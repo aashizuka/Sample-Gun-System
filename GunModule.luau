@@ -137,7 +137,7 @@ local function Shoot(player:Player, tool:Tool)
 		return
 	end
 	
-	if not handle:IsA("BasePart") or not handle:IsA("Attachment") then
+	if not handle:IsA("BasePart") and not handle:IsA("Attachment") then
 		warn("This tool has an invalid muzzle/handle!")
 		return
 	end
@@ -205,15 +205,14 @@ end
 function GunModule:ApplyGunFunctionality(tool:Tool)
 	local character = tool.Parent
 	local player = game.Players:GetPlayerFromCharacter(character)
-	
-	if not player then
-		warn("This tool has no valid player")
-		return
-	end
 
 	local gunFireRate = tool:GetAttribute("FireRate") or 1
-	local holding = true
+	local holding = player ~= nil
 	tool.Activated:Connect(function()
+		if not player then
+			return
+		end
+
 		activated[player.UserId] = true
 		local playerKey = shooting[player.UserId]
 		if not playerKey then
@@ -238,11 +237,15 @@ function GunModule:ApplyGunFunctionality(tool:Tool)
 	end)
 
 	tool.Deactivated:Connect(function()
-		activated[player.UserId] = nil
+		if player then
+			activated[player.UserId] = nil
+		end
 	end)
 	
 	tool.Equipped:Connect(function()
-		holding = true
+		character = tool.Parent
+		player = game.Players:GetPlayerFromCharacter(character)
+		holding = player ~= nil
 	end)
 	
 	tool.Unequipped:Connect(function()
@@ -276,25 +279,14 @@ function GunModule.Init()
 	end
 	
 	local targetTag = GunModule.TARGET_TAG or "Gun"
-	local function ApplyGun(ins)
-		local character = ins.Parent
-		local player = game.Players:GetPlayerFromCharacter(character)
-
-		if not player then
-			ins.AncestryChanged:Wait()
-		end
-
-		GunModule:ApplyGunFunctionality(ins)
-	end
-	
 	for i, ins in pairs(collectionService:GetTagged(targetTag)) do
 		task.spawn(function()
-			ApplyGun(ins)
+			GunModule:ApplyGunFunctionality(ins)
 		end)
 	end
 	
 	collectionService:GetInstanceAddedSignal(targetTag):Connect(function(ins)
-		ApplyGun(ins)
+		GunModule:ApplyGunFunctionality(ins)
 	end)
 	
 	game.Players.PlayerAdded:Connect(function(player)

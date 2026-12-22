@@ -12,6 +12,6 @@ A modular, tag-driven gun framework for Roblox. It isn't a script for one gun: a
 - **Effects:** tracers can be disabled or drawn on the server or the shooter's client
 
 ## Usage
-1. Put a RemoteEvent named `Bridge` inside the module.
+1. Put an UnreliableRemoteEvent named `Bridge` inside the module.
 2. Call `GunModule.Init()` from both a server Script and a LocalScript.
 3. Tag a Tool with `Gun`, give it a `Handle` or `Muzzle`, and set its attributes.
